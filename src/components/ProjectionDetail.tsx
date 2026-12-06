@@ -27,7 +27,7 @@ import {
   calculatePatientTechnique,
   EXAM_MODE_LABELS,
 } from '../utils/techniqueCalculator';
-import { PositioningDiagram } from './PositioningDiagram';
+import { Positioning3DViewer } from './Positioning3DViewer';
 
 interface ProjectionDetailProps {
   projection: RadiographicProjection;
@@ -296,8 +296,8 @@ export const ProjectionDetail: React.FC<ProjectionDetailProps> = ({
           </div>
         </div>
 
-        {/* Ilustración SVG de doble vista: Colimación/RC y Posición/Tubo/DFI */}
-        <PositioningDiagram
+        {/* Modelo 3D interactivo: Posición, Tubo, Colimación y Punto Exacto de Disparo */}
+        <Positioning3DViewer
           type={projection.diagramType}
           regionId={projection.regionId}
           examMode={examMode}
