@@ -5,49 +5,53 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     id: 'shimadzu-mobileart-plus-personal',
     name: 'Shimadzu MobileArt Plus',
     brand: 'Shimadzu',
-    model: 'MobileArt Plus (Mi Equipo Personal)',
+    model: 'MobileArt Plus + Flat Panel DR + Bucky Mural y Mesa',
     category: 'personal',
     isPersonal: true,
     detector: 'DR-CsI',
-    generatorType: 'Inversor de Alta Frecuencia (Portátil)',
+    generatorType: 'Inversor Alta Frecuencia + Flat Panel Inalámbrico',
     powerKw: '12.5 – 32 kW',
     kvRange: [40, 125],
     masRange: [0.32, 320],
-    hasBucky: false,
-    gridRatio: 'Sin rejilla física (DR / Rejilla virtual)',
+    hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
+    gridRatio: 'Bucky físico 10:1 (Mural/Mesa) · Flat Panel libre (Cama)',
     chestKvMode: 'low-kv-portable',
     kvOffset: -4,
     masMultiplier: 0.9,
-    // Calibrado directamente con tu imagen real de tórax obeso: 63 kVp / 4.4 mAs (EI: 102.74)
-    // Con factor de biotipo obeso (+9 kVp y x1.45 mAs desde estándar):
-    // Estándar -> 54 kVp / 3.0 mAs  | Sobrepeso -> 59 kVp / 3.7 mAs | Obeso -> 63 kVp / 4.4 mAs
+    // Calibrado con tu imagen real de referencia:
+    // Paciente femenina 73 años, obesa (~98 kg, 162 cm, IMC ~37), Tórax frontal = 63 kVp · 4.4 mAs (EI: 102.74)
     calibrationOverrides: {
       'torax-pa': {
         baseKvStandard: 54,
         baseMasStandard: 3.03,
         sidCm: 150,
-        gridNote: 'Sin rejilla física · Calibrado a tu referencia real (Obeso = 63 kVp / 4.4 mAs, EI ~103)',
+        gridNote:
+          'Bucky mural físico / Flat Panel DR · Calibrado a tu ref. real (Obeso = 63 kVp / 4.4 mAs, EI ~103)',
       },
       'torax-ap-portatil': {
         baseKvStandard: 54,
         baseMasStandard: 3.03,
         sidCm: 130,
-        gridNote: 'Sin rejilla física · Calibrado a tu referencia real (Obeso = 63 kVp / 4.4 mAs, EI ~103)',
+        gridNote:
+          'Flat Panel libre en cama (sin rejilla) · Calibrado a tu ref. real (Obeso = 63 kVp / 4.4 mAs)',
       },
       'torax-lat': {
         baseKvStandard: 66,
         baseMasStandard: 5.6,
         sidCm: 150,
-        gridNote: 'Sin rejilla o rejilla portátil 6:1 · Aumenta kVp para penetrar mediastino',
+        gridNote: 'Bucky mural físico · Aumenta kVp para penetrar mediastino y hombros',
       },
     },
     eiTarget: 'EI 80 – 140 (Ref. observada: 102.7)',
     sharpnessTip:
-      'En MobileArt Plus con DR sin rejilla, mantén colimación ajustada al máximo para reducir radiación dispersa y usa tiempos cortos (alto mA) para congelar el movimiento cardíaco.',
+      'Con tu Shimadzu MobileArt Plus + Flat Panel DR, usa Bucky mural/mesa en tronco (>12 cm) para máxima nitidez y retira rejilla en extremidades o cama pediátrica. Colimación estricta + alto mA congelan el movimiento.',
     notes:
-      'Unidad portátil motorizada Shimadzu con pasos finos de mAs (escala R’20). Ideal para radiografía de cama, urgencias y sala con panel plano inalámbrico.',
+      'Sistema versátil con generador portátil Shimadzu MobileArt Plus integrado con Flat Panel DR inalámbrico, Bucky mural físico y mesa radiológica con Bucky.',
     calibrationNote:
-      'Calibrado con tu radiografía de referencia: Tórax frontal en paciente obeso a 63 kVp y 4.4 mAs (EI: 102.74). Puedes ajustar el desplazamiento en cualquier momento.',
+      'Configurado con Bucky físico, mesa radiológica y Flat Panel DR. Calibrado con tu referencia real: Tórax obeso = 63 kVp · 4.4 mAs (EI: 102.74).',
   },
   {
     id: 'shimadzu-radspeed-pro',
@@ -61,6 +65,9 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 800],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 10:1 / 12:1 (40–60 lp/cm)',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 0,
@@ -69,7 +76,7 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     sharpnessTip:
       'Aprovecha los 180 cm de DFI en Bucky mural y alto kVp (110–125 kVp) en tórax para homogeneizar campos pulmonares y reducir la sombra costal.',
     notes:
-      'Sistema de sala fija de muy alta estabilidad de salida. Soporta AEC (Control Automático de Exposición) de 3 cámaras y foco fino de 0.6 mm.',
+      'Sistema de sala fija de muy alta estabilidad de salida. Soporta AEC de 3 cámaras y foco fino de 0.6 mm.',
   },
   {
     id: 'siemens-ysio-max',
@@ -83,15 +90,18 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 800],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 12:1 / 13:1 (Filtración Cu)',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 2,
     masMultiplier: 0.85,
     eiTarget: 'EXI 150 – 350 / DI -1 a +1',
     sharpnessTip:
-      'Los detectores MAX wi-D de CsI poseen alta eficiencia cuántica (DQE): permiten reducir ~15% el mAs manteniendo nitidez sobresaliente y baja dosis (CARE).',
+      'Los detectores MAX wi-D de CsI poseen alta DQE: permiten reducir ~15% el mAs manteniendo nitidez sobresaliente y baja dosis (CARE).',
     notes:
-      'Uno de los equipos DR más extendidos en hospitales. Su filtración adicional de cobre (0.1–0.2 mm Cu) endurece el haz en pediatría y tórax.',
+      'Uno de los equipos DR más extendidos en hospitales. Su filtración de cobre endurece el haz en pediatría y tórax.',
   },
   {
     id: 'siemens-mobilett-elara',
@@ -105,6 +115,7 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 133],
     masRange: [0.32, 360],
     hasBucky: false,
+    hasFreeFlatPanel: true,
     gridRatio: 'Sin rejilla / Rejilla acoplable 8:1',
     chestKvMode: 'mid-kv-portable',
     kvOffset: -2,
@@ -113,7 +124,7 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     sharpnessTip:
       'Usa 85–95 kVp en tórax portátil de adultos sin rejilla para balancear penetración mediastínica sin exceso de radiación dispersa.',
     notes:
-      'Portátil de 35 kW muy usado en UCI y urgencias con brazo articulado contrabalanceado y procesamiento DiamondView MAX.',
+      'Portátil de 35 kW muy usado en UCI y urgencias con brazo articulado contrabalanceado.',
   },
   {
     id: 'ge-definium-656',
@@ -127,6 +138,9 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 630],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 12:1 / 13:1',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 0,
@@ -135,7 +149,7 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     sharpnessTip:
       'El detector FlashPad HD (100 µm) ofrece excelente resolución espacial en hueso trabecular; selecciona foco fino (0.6 mm) en manos, muñecas y pies.',
     notes:
-      'Sala fija DR de alta gama con algoritmos Helix de realce de contraste sin artefactos de halo en bordes óseos.',
+      'Sala fija DR de alta gama con algoritmos Helix de realce de contraste sin artefactos de halo.',
   },
   {
     id: 'ge-amx-navigate',
@@ -149,15 +163,16 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [50, 125],
     masRange: [0.4, 320],
     hasBucky: false,
+    hasFreeFlatPanel: true,
     gridRatio: 'Sin rejilla / Virtual Grid opcional',
     chestKvMode: 'mid-kv-portable',
     kvOffset: -2,
     masMultiplier: 0.92,
     eiTarget: 'DEI -1.5 a +1.5',
     sharpnessTip:
-      'Verifica la alineación exacta tubo-detector en UCI (usa indicador angular) para evitar distorsión geométrica del mediastino.',
+      'Verifica la alineación exacta tubo-detector en UCI para evitar distorsión geométrica del mediastino.',
     notes:
-      'Referente mundial en radiografía portátil hospitalaria con columna telescópica y batería de larga duración.',
+      'Referente mundial en radiografía portátil hospitalaria con columna telescópica.',
   },
   {
     id: 'philips-digitaldiagnost-c90',
@@ -171,15 +186,18 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 850],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 12:1 (SkyFlow Plus opcional)',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 0,
     masMultiplier: 0.88,
     eiTarget: 'EI 160 – 320 (UNIQUE 2)',
     sharpnessTip:
-      'Con procesamiento UNIQUE 2 y SkyFlow Plus (corrección de dispersión), evita sobreexponer para no perder detalle fino parenquimatoso.',
+      'Con UNIQUE 2 y SkyFlow Plus, evita sobreexponer para no perder detalle fino parenquimatoso.',
     notes:
-      'Sala DR premium con suspensión de techo automatizada y cámara de alineación en vivo para colimación precisa.',
+      'Sala DR premium con suspensión de techo automatizada y cámara de alineación en vivo.',
   },
   {
     id: 'carestream-drx-evolution',
@@ -193,15 +211,18 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 630],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 10:1 / 12:1 (SmartGrid)',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 0,
     masMultiplier: 0.95,
     eiTarget: 'EI 1400 – 1800 (IEC DI ±1)',
     sharpnessTip:
-      'El software EVP Plus y SmartGrid optimizan el contraste en pacientes obesos; vigila que el Índice de Desviación (DI) se mantenga entre -1 y +1.',
+      'EVP Plus y SmartGrid optimizan el contraste en pacientes obesos; vigila que el DI se mantenga entre -1 y +1.',
     notes:
-      'Muy popular en Latinoamérica y EE. UU. por sus detectores intercambiables DRX entre sala fija y portátil DRX-Revolution.',
+      'Muy popular por sus detectores intercambiables DRX entre sala fija y portátil DRX-Revolution.',
   },
   {
     id: 'fujifilm-fdr-devo',
@@ -215,15 +236,18 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 150],
     masRange: [0.5, 600],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: true,
     gridRatio: 'Bucky 10:1 / Virtual Grid Fujifilm',
     chestKvMode: 'high-kv-bucky',
     kvOffset: -1,
     masMultiplier: 0.85,
     eiTarget: 'S-Value 150 – 350 / EI 100 – 250',
     sharpnessTip:
-      'La tecnología ISS (Irradiation Side Sampling) de Fujifilm captura la luz en la cara frontal del centelleador, dando nitidez superior con menor mAs.',
+      'La tecnología ISS de Fujifilm captura la luz en la cara frontal del centelleador, dando nitidez superior con menor mAs.',
     notes:
-      'Reconocido por su altísima nitidez de bordes y su algoritmo Virtual Grid en estudios portátiles sin rejilla.',
+      'Reconocido por su altísima nitidez de bordes y su algoritmo Virtual Grid en estudios sin rejilla.',
   },
   {
     id: 'sistema-cr-convencional',
@@ -237,14 +261,17 @@ export const DEFAULT_EQUIPMENT_LIST: XRayEquipment[] = [
     kvRange: [40, 125],
     masRange: [1, 500],
     hasBucky: true,
+    hasWallBucky: true,
+    hasTableBucky: true,
+    hasFreeFlatPanel: false,
     gridRatio: 'Bucky 10:1 (obligatorio en >10 cm)',
     chestKvMode: 'high-kv-bucky',
     kvOffset: 2,
     masMultiplier: 1.55,
     eiTarget: 'lgM 1.9 – 2.2 / S-Value 200 – 400',
     sharpnessTip:
-      'Los fósforos fotoestimulables (CR) requieren ~50–60% más mAs que un panel DR CsI para evitar ruido cuántico (moteado granular) en áreas densas.',
+      'Los fósforos fotoestimulables (CR) requieren ~50–60% más mAs que un panel DR CsI para evitar ruido cuántico.',
     notes:
-      'Referencia esencial para centros con chasis CR (Agfa CR 30-X, Carestream Vita, Fuji Prima). Evita subexponer: el ruido cuántico no se corrige en postproceso.',
+      'Referencia para centros con chasis CR. Evita subexponer: el ruido cuántico no se corrige en postproceso.',
   },
 ];

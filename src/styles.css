@@ -1440,3 +1440,255 @@ select {
 .text-violet {
   color: var(--violet);
 }
+
+/* ================= NUEVOS ESTILOS: MODALIDAD, ANTROPOMETRÍA Y COLIMACIÓN ================= */
+.modes-mini {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--emerald);
+  background: rgba(52, 211, 153, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.mode-selector-card,
+.patient-calc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mode-pills {
+  display: grid;
+  gap: 7px;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: var(--accent);
+  color: #04101e;
+  border-color: var(--accent);
+}
+
+.mode-variant-sub {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.patient-calc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.patient-calc-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bmi-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.patient-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.patient-inputs-grid label,
+.sex-toggle-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.patient-inputs-grid input {
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sex-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.sex-toggle button {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.sex-toggle button.active {
+  background: var(--accent);
+  color: #04101e;
+}
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-row button {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.alerts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.safety-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.safety-alert strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.safety-alert p {
+  margin: 0;
+  opacity: 0.92;
+}
+
+.alert-critical {
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: var(--rose);
+}
+
+.alert-warning {
+  background: var(--amber-bg);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: var(--amber);
+}
+
+.alert-info {
+  background: var(--accent-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+}
+
+.diagram-tabs {
+  display: flex;
+  gap: 4px;
+  background: #0c1a2e;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.diag-tab {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.diag-tab.active {
+  background: #38bdf8;
+  color: #04101e;
+}
+
+.collimation-specs-box {
+  background: #0c1a2e;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.col-spec-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.col-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.col-dot.rc {
+  background: #38bdf8;
+}
+.col-dot.box {
+  background: #facc15;
+}
+.col-dot.ref {
+  background: #34d399;
+}

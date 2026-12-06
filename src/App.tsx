@@ -16,11 +16,15 @@ import { PROJECTIONS, REGIONS } from './data/projections';
 import {
   BodyHabitus,
   CustomCalibration,
+  PatientProfile,
   RadiographicProjection,
   RegionId,
   XRayEquipment,
 } from './types/radiology';
-import { calculateTechnique, HABITUS_META } from './utils/techniqueCalculator';
+import {
+  calculatePatientTechnique,
+  HABITUS_META,
+} from './utils/techniqueCalculator';
 import { ProjectionDetail } from './components/ProjectionDetail';
 import { EquipmentPanel } from './components/EquipmentPanel';
 import { TechniqueCalculatorPanel } from './components/TechniqueCalculatorPanel';
@@ -34,6 +38,7 @@ const STORAGE_KEYS = {
   calibrations: 'radioguia_calibrations',
   favorites: 'radioguia_favorites',
   habitus: 'radioguia_habitus',
+  patient: 'radioguia_patient_profile',
   theme: 'radioguia_theme',
 };
 
@@ -69,10 +74,13 @@ export const App: React.FC = () => {
     loadJson<Record<string, CustomCalibration>>(STORAGE_KEYS.calibrations, {})
   );
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    loadJson<string[]>(STORAGE_KEYS.favorites, ['torax-pa', 'torax-ap-portatil'])
+    loadJson<string[]>(STORAGE_KEYS.favorites, ['torax-pa', 'craneo-caldwell', 'waters'])
   );
   const [habitus, setHabitus] = useState<BodyHabitus>(() =>
     loadJson<BodyHabitus>(STORAGE_KEYS.habitus, 'estandar')
+  );
+  const [patient, setPatient] = useState<PatientProfile>(() =>
+    loadJson<PatientProfile>(STORAGE_KEYS.patient, HABITUS_META.estandar.defaultProfile)
   );
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
     loadJson<'dark' | 'light'>(STORAGE_KEYS.theme, 'dark')
@@ -104,9 +112,18 @@ export const App: React.FC = () => {
   }, [habitus]);
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.patient, JSON.stringify(patient));
+  }, [patient]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(theme));
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  const handleSelectHabitusPreset = (h: BodyHabitus) => {
+    setHabitus(h);
+    setPatient(HABITUS_META[h].defaultProfile);
+  };
 
   const filteredProjections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -160,7 +177,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
-      {/* Cabecera fija cuando no estamos en detalle */}
       {!selectedProjection && (
         <header className="ios-header">
           <div className="header-top">
@@ -170,7 +186,7 @@ export const App: React.FC = () => {
               </div>
               <div>
                 <div className="brand-title">RadioGuía Pro</div>
-                <div className="brand-sub">Posicionamiento y Técnica DR/CR</div>
+                <div className="brand-sub">Bucky · Mesa · Cama · Antropometría DR</div>
               </div>
             </div>
             <button
@@ -183,7 +199,6 @@ export const App: React.FC = () => {
             </button>
           </div>
 
-          {/* Barra rápida del equipo activo */}
           <button
             type="button"
             className="active-eq-bar"
@@ -203,14 +218,13 @@ export const App: React.FC = () => {
         </header>
       )}
 
-      {/* Contenido principal */}
       <main className="main-content">
         {selectedProjection ? (
           <ProjectionDetail
             projection={selectedProjection}
             equipment={selectedEquipment}
-            habitus={habitus}
-            onHabitusChange={setHabitus}
+            patient={patient}
+            onPatientChange={setPatient}
             calibration={calibrations[selectedEquipment.id]}
             isFavorite={favoriteIds.includes(selectedProjection.id)}
             onToggleFavorite={() => toggleFavorite(selectedProjection.id)}
@@ -222,12 +236,11 @@ export const App: React.FC = () => {
           />
         ) : activeTab === 'guia' ? (
           <div className="guide-view">
-            {/* Buscador */}
             <div className="search-box">
               <Search size={17} className="search-icon" />
               <input
                 type="search"
-                placeholder="Buscar proyección, anatomía o patología..."
+                placeholder="Buscar proyección, cráneo, tórax, cama..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -243,16 +256,15 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            {/* Selector rápido de biotipo */}
             <div className="habitus-bar-compact">
-              <span className="compact-label">Biotipo:</span>
+              <span className="compact-label">Paciente:</span>
               <div className="habitus-scroll">
                 {HABITUS_ORDER.map((h) => (
                   <button
                     key={h}
                     type="button"
                     className={`mini-pill ${habitus === h ? 'active' : ''}`}
-                    onClick={() => setHabitus(h)}
+                    onClick={() => handleSelectHabitusPreset(h)}
                   >
                     {HABITUS_META[h].shortLabel}
                   </button>
@@ -260,7 +272,6 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            {/* Filtro por región anatómica */}
             <div className="region-scroll" role="tablist" aria-label="Regiones anatómicas">
               <button
                 type="button"
@@ -282,7 +293,6 @@ export const App: React.FC = () => {
               ))}
             </div>
 
-            {/* Lista de proyecciones */}
             <div className="projection-list">
               {filteredProjections.length === 0 ? (
                 <div className="empty-card">
@@ -292,10 +302,11 @@ export const App: React.FC = () => {
                 </div>
               ) : (
                 filteredProjections.map((proj) => {
-                  const tech = calculateTechnique(
+                  const tech = calculatePatientTechnique(
                     proj,
                     selectedEquipment,
-                    habitus,
+                    patient,
+                    proj.defaultMode,
                     calibrations[selectedEquipment.id]
                   );
                   const regInfo = REGIONS.find((r) => r.id === proj.regionId);
@@ -315,6 +326,10 @@ export const App: React.FC = () => {
                             {proj.code}
                           </span>
                           <span className="proj-sid-mini">DFI {tech.sidCm} cm</span>
+                          {proj.availableModes.includes('cama') &&
+                            proj.availableModes.includes('de-pie') && (
+                              <span className="modes-mini">De Pie / Cama</span>
+                            )}
                           {tech.isCalibratedAnchor && (
                             <span className="anchor-mini">★ Calibrado</span>
                           )}
@@ -361,7 +376,6 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Barra inferior nativa estilo iOS */}
       {!selectedProjection && (
         <nav className="ios-tabbar" aria-label="Navegación principal">
           <button

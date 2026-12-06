@@ -1,5 +1,16 @@
 export type BodyHabitus = 'pediatrico' | 'delgado' | 'estandar' | 'sobrepeso' | 'obeso';
 
+export type PatientSex = 'M' | 'F';
+
+export type ExamMode = 'de-pie' | 'mesa' | 'cama';
+
+export interface PatientProfile {
+  weightKg: number;
+  heightCm: number;
+  ageYears: number;
+  sex: PatientSex;
+}
+
 export type RegionId =
   | 'torax'
   | 'abdomen'
@@ -26,14 +37,13 @@ export interface XRayEquipment {
   kvRange: [number, number];
   masRange: [number, number];
   hasBucky: boolean;
+  hasTableBucky?: boolean;
+  hasWallBucky?: boolean;
+  hasFreeFlatPanel?: boolean;
   gridRatio: string;
-  /** Factor aplicado al kVp en proyecciones de tórax (bajo kV portátil vs alto kV con Bucky) */
   chestKvMode: 'low-kv-portable' | 'mid-kv-portable' | 'high-kv-bucky';
-  /** Desplazamiento base de kVp respecto a referencia estándar DR */
   kvOffset: number;
-  /** Multiplicador base de mAs respecto a referencia estándar DR */
   masMultiplier: number;
-  /** Ajuste específico opcional por ID de proyección para calibración exacta */
   calibrationOverrides?: Record<
     string,
     {
@@ -87,15 +97,46 @@ export type DiagramType =
   | 'waters'
   | 'huesos-nasales';
 
+export interface ModePositioningVariant {
+  mode: ExamMode;
+  label: string;
+  sidCm: number;
+  useGrid: boolean;
+  patientSetup: string;
+  centralRayNote: string;
+  collimationNote: string;
+  angulationOverride?: string;
+  angulationDegreesOverride?: number;
+}
+
+export interface CollimationTargetSpec {
+  landmarkTitle: string;
+  rcPointLabel: string;
+  topBorder: string;
+  bottomBorder: string;
+  lateralBorders: string;
+  fieldSizeCm: string;
+  referenceLine?: string;
+}
+
 export interface RadiographicProjection {
   id: string;
   regionId: RegionId;
   name: string;
   shortName: string;
   code: string;
-  /** Categoría para lógica de rejilla / alto kV */
-  exposureProfile: 'chest-frontal' | 'chest-lateral' | 'abdomen-pelvis' | 'spine' | 'extremity-small' | 'extremity-large' | 'skull';
-  /** Valores base de referencia en sala DR fija estándar (paciente normolíneo) */
+  exposureProfile:
+    | 'chest-frontal'
+    | 'chest-lateral'
+    | 'abdomen-pelvis'
+    | 'spine'
+    | 'extremity-small'
+    | 'extremity-large'
+    | 'skull';
+  defaultMode: ExamMode;
+  availableModes: ExamMode[];
+  modeVariants?: Partial<Record<ExamMode, ModePositioningVariant>>;
+  collimationTarget?: CollimationTargetSpec;
   referenceTechnique: {
     kvp: number;
     mas: number;
@@ -106,29 +147,32 @@ export interface RadiographicProjection {
     receptorSize: string;
     orientation: 'Vertical (Longitudinal)' | 'Horizontal (Transversal)';
   };
-  /** Parámetros de posicionamiento y angulación */
   positioning: {
     patientPosition: string;
     partPosition: string;
     centralRay: string;
     angulation: string;
-    angulationDegrees: number; // positivo = cefálica, negativo = caudal, 0 = perpendicular
+    angulationDegrees: number;
     angulationDirection: 'Perpendicular (0°)' | 'Cefálica (Craneal)' | 'Caudal' | 'Tangencial / Especial';
     respiration: string;
     collimation: string;
     protection: string;
   };
-  /** Qué se debe apreciar en la imagen (Criterios de Evaluación Radiográfica) */
   evaluationCriteria: {
     anatomyShown: string[];
     positioningChecks: string[];
     exposureSharpness: string[];
     commonErrors: { error: string; correction: string }[];
   };
-  /** Referencia clínica actualizada */
   clinicalIndications: string[];
   diagramType: DiagramType;
   proTip: string;
+}
+
+export interface SafetyAlert {
+  level: 'critical' | 'warning' | 'info';
+  title: string;
+  message: string;
 }
 
 export interface CalculatedTechnique {
@@ -140,4 +184,7 @@ export interface CalculatedTechnique {
   eiTarget: string;
   sharpnessAdvice: string;
   isCalibratedAnchor?: boolean;
+  bmi?: number;
+  bmiCategory?: string;
+  alerts: SafetyAlert[];
 }
