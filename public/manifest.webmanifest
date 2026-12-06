@@ -1,0 +1,26 @@
+{
+  "name": "RadioGuía Pro — Radioimagenología",
+  "short_name": "RadioGuía Pro",
+  "description": "Guía de posicionamiento, angulación, criterios de imagen y técnica kVp/mAs por equipo de rayos X.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060b14",
+  "theme_color": "#060b14",
+  "lang": "es",
+  "categories": ["medical", "education", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
