@@ -14,7 +14,18 @@ Aplicación web progresiva (PWA) optimizada para **iPhone / iOS**, diseñada par
 
 ---
 
-## Cómo subir a GitHub e instalar manualmente en iPhone
+## Instalación en iPhone por Sideload (`.ipa`)
+
+Cada actualización compila automáticamente el archivo nativo **`RadioGuiaPro.ipa`** mediante GitHub Actions (Xcode en macOS) y lo publica en **Releases**:
+
+1. Descarga **`RadioGuiaPro.ipa`** desde [Releases → latest-ipa](https://github.com/cdanieldbt-lab/radioguia-pro/releases/tag/latest-ipa).
+2. Conecta tu iPhone al computador y abre **Sideloadly**, **AltStore** o **SideStore**.
+3. Arrastra **`RadioGuiaPro.ipa`** e instálalo con tu Apple ID.
+4. En tu iPhone ve a **Ajustes → General → VPN y gestión de dispositivos** y confía en tu perfil de desarrollador.
+
+---
+
+## Instalación rápida vía Safari (PWA)
 
 ### Paso 1: Subir el proyecto a tu cuenta de GitHub
 1. Crea un repositorio nuevo en [github.com/new](https://github.com/new) (por ejemplo, `radioguia-pro`, público).

@@ -1,0 +1,106 @@
+name: Compilar IPA iOS para Sideload (RadioGuiaPro.ipa)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar aplicación web + 3D
+        run: npm run build
+
+      - name: Generar proyecto nativo iOS con Capacitor
+        run: |
+          rm -rf ios
+          npx cap add ios
+
+      - name: Configurar ícono 1024×1024 y nombre nativo iOS
+        run: |
+          APPICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          if [ -d "$APPICON_DIR" ]; then
+            cp public/ios-icon-1024.png "$APPICON_DIR/AppIcon-512@2x.png"
+          fi
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName RadioGuía Pro" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string RadioGuía Pro" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$PLIST" || true
+
+      - name: Sincronizar Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Compilar App.app sin firma (Release iphoneos)
+        run: |
+          if [ -f "ios/App/Podfile" ] && [ ! -d "ios/App/App.xcworkspace" ]; then
+            (cd ios/App && pod install)
+          fi
+
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES
+          fi
+
+      - name: Empaquetar RadioGuiaPro.ipa para Sideload
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App encontrada: $APP_PATH"
+          rm -rf Payload RadioGuiaPro.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/App.app
+          zip -qry RadioGuiaPro.ipa Payload
+          ls -lh RadioGuiaPro.ipa
+
+      - name: Subir RadioGuiaPro.ipa como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: RadioGuiaPro-iOS-IPA
+          path: RadioGuiaPro.ipa
+          retention-days: 90
+
+      - name: Publicar RadioGuiaPro.ipa en GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-ipa >/dev/null 2>&1; then
+            gh release upload latest-ipa RadioGuiaPro.ipa --clobber
+          else
+            gh release create latest-ipa RadioGuiaPro.ipa \
+              --title "RadioGuía Pro — IPA para iPhone (Sideload)" \
+              --notes "Paquete nativo iOS (.ipa sin firma) listo para instalar en iPhone mediante Sideloadly, AltStore o SideStore. Incluye modelos 3D interactivos, calculadora antropométrica (peso/altura/edad/sexo), modos De Pie/Mesa/Cama y perfil calibrado Shimadzu MobileArt Plus."
+          fi
